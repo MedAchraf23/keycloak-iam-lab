@@ -54,8 +54,12 @@ provisioning/    Connecteur de provisioning depuis un export SIRH (phase 2)
 docker compose -f keycloak/docker-compose.yml up -d
 ```
 
-Console d'administration : http://localhost:8080 — compte `admin` / `admin`
+Console d'administration : http://localhost:8180 — compte `admin` / `admin`
 (identifiants de developpement, definis dans le `docker-compose.yml`).
+
+> Keycloak ecoute sur le port 8080 dans le conteneur, publie sur le **8180** de
+> la machine hote. Cette adresse est celle que l'on retrouvera dans le champ
+> `iss` des tokens.
 
 ## Notes de securite
 

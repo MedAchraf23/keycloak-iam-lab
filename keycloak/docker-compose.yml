@@ -32,8 +32,13 @@ services:
 
     ports:
       # <port sur ma machine>:<port dans le conteneur>
-      # L'application Spring Boot prendra 8081 pour eviter le conflit.
-      - "8080:8080"
+      # Keycloak ecoute toujours sur 8080 A L'INTERIEUR du conteneur ; on le
+      # publie sur 8180 parce que le 8080 de la machine est deja occupe.
+      # Consequence a retenir : l'adresse publique du fournisseur d'identite
+      # devient http://localhost:8180. Cette adresse se retrouvera telle quelle
+      # dans le champ "iss" (issuer) des tokens, et l'application devra attendre
+      # exactement la meme. Le moindre ecart = token rejete.
+      - "8180:8080"
 
     volumes:
       # Sans ce volume, un "docker compose down" effacerait tout le travail de
