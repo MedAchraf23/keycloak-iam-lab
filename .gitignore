@@ -1,0 +1,42 @@
+# ===========================================================================
+#  SECRETS  —  la section la plus importante du fichier.
+#  Un client_secret retrouve dans l'historique Git d'un depot public, c'est
+#  un secret compromis : il faut le revoquer, pas seulement le supprimer.
+# ===========================================================================
+.env
+.env.*
+!.env.example
+*.secret
+*-secrets.json
+application-local.properties
+application-local.yml
+
+# --- Export de realm contenant des secrets en clair -----------------------
+# On versionne realm/realm-export.json (secrets remplaces par des placeholders),
+# jamais la version brute sortie de Keycloak.
+realm/*-raw.json
+
+# --- Java / Maven ---------------------------------------------------------
+target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# --- IDE ------------------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# --- Systeme --------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Donnees locales Keycloak --------------------------------------------
+keycloak/data/

@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+# Keycloak en local : notre fournisseur d'identite (Identity Provider).
+# C'est l'equivalent, en miniature, du socle SSO d'Orange.
+# ---------------------------------------------------------------------------
+
+services:
+  keycloak:
+    # Image officielle. On fige la version : en entretien, "je fige mes versions"
+    # est toujours mieux recu que "latest".
+    image: quay.io/keycloak/keycloak:26.0
+
+    container_name: keycloak
+
+    # "start-dev" = mode developpement :
+    #   - HTTP autorise (pas de certificat TLS a fabriquer)
+    #   - base de donnees H2 embarquee (pas de Postgres a installer)
+    #   - cache local, pas de cluster
+    # En production on lancerait "start" avec une vraie base, du TLS et un
+    # hostname declare. C'est exactement la difference "Build / Run" dont parle
+    # l'offre Synetis.
+    command: ["start-dev"]
+
+    environment:
+      # Le compte administrateur du serveur Keycloak lui-meme (pas un compte
+      # applicatif). Il n'existe que dans le realm technique "master".
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+
+      # On assume le HTTP en local. A ne JAMAIS faire ailleurs : un token qui
+      # circule en clair peut etre rejoue par qui l'intercepte.
+      KC_HTTP_ENABLED: "true"
+
+    ports:
+      # <port sur ma machine>:<port dans le conteneur>
+      # L'application Spring Boot prendra 8081 pour eviter le conflit.
+      - "8080:8080"
+
+    volumes:
+      # Sans ce volume, un "docker compose down" effacerait tout le travail de
+      # configuration (realm, utilisateurs, roles). Avec, on peut arreter et
+      # relancer sans rien reperdre.
+      - keycloak_data:/opt/keycloak/data
+
+volumes:
+  keycloak_data:
