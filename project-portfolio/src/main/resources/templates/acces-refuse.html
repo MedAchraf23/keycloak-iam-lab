@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Acces refuse - Portefeuille projets</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Acces refuse</h1>
+
+<div th:if="${nom != null}">
+    <p class="sous-titre">
+        Bonjour <strong th:text="${nom}">Prenom Nom</strong>.
+        Votre identite a bien ete verifiee, mais votre compte n'est pas
+        habilite a ouvrir cette application.
+    </p>
+
+    <table>
+        <tr><th>Compte</th><td th:text="${username}">...</td></tr>
+        <tr><th>Authentification</th><td>reussie</td></tr>
+        <tr><th>Habilitation requise</th><td><code>acces-portefeuille-projets</code></td></tr>
+        <tr>
+            <th>Vos groupes</th>
+            <td>
+                <span th:if="${groupes == null or groupes.isEmpty()}">aucun</span>
+                <span th:each="g : ${groupes}" th:text="${g}">...</span>
+            </td>
+        </tr>
+    </table>
+
+    <div class="note">
+        <strong>Authentifie, mais pas autorise.</strong> Ce sont deux choses
+        distinctes. Keycloak a confirme votre identite et a bien delivre un
+        token ; c'est l'application qui refuse, parce que ce token ne porte pas
+        l'appartenance attendue. Pour obtenir l'acces, il faut etre ajoute au
+        groupe par un administrateur -- pas se reconnecter.
+    </div>
+</div>
+
+<p th:if="${nom == null}">Vous n'etes pas connecte.</p>
+
+<p style="margin-top:2rem">
+    <a class="bouton secondaire" th:href="@{/}">Retour a l'accueil</a>
+</p>
+
+<form th:action="@{/logout}" method="post" style="display:inline">
+    <button class="bouton secondaire" type="submit">Se deconnecter</button>
+</form>
+
+</body>
+</html>

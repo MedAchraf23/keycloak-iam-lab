@@ -80,9 +80,9 @@ deploiement :
 | 1 | Depot et lancement de Keycloak | fait |
 | 2 | Realm, utilisateur et client confidentiel | fait |
 | 3 | Application Spring Boot branchee en OIDC | fait |
-| 4 | Lecture du JWT, verification via le JWKS | en cours |
-| 5 | Acces conditionne par un groupe | a faire |
-| 6 | Les quatre roles applicatifs | a faire |
+| 4 | Lecture du JWT, verification via le JWKS | fait |
+| 5 | Acces conditionne par un groupe | fait |
+| 6 | Les quatre roles applicatifs | en cours |
 | 7 | Client en client_credentials | a faire |
 | 8 | MFA par code a usage unique | a faire |
 | 9 | SSO entre deux applications | a faire |

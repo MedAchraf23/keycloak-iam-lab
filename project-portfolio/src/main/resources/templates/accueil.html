@@ -33,6 +33,15 @@
     </tr>
 </table>
 
+<h2>Les autorites, cote Spring Security</h2>
+<p class="sous-titre" style="margin-top:.5rem">
+    Resultat de la traduction : chaque entree de <code>groups</code> ci-dessus
+    est devenue une autorite prefixee <code>GROUPE_</code>.
+</p>
+<table>
+    <tr th:each="a : ${autorites}"><td><code th:text="${a}">...</code></td></tr>
+</table>
+
 <h2></h2>
 <!-- La deconnexion passe par un POST : Spring Security exige un jeton CSRF,
      que Thymeleaf ajoute automatiquement en champ cache. -->
