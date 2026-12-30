@@ -1,0 +1,57 @@
+# ===========================================================================
+#  Le branchement sur Keycloak tient dans ce fichier.
+#  Aucune ligne de code Java ne decrit le flow : tout est ici.
+# ===========================================================================
+
+server:
+  # Le port de CETTE application. Keycloak, lui, reste sur 8180.
+  port: 8081
+
+spring:
+  application:
+    name: project-portfolio
+
+  security:
+    oauth2:
+      client:
+
+        # --- QUI est le fournisseur d'identite ------------------------------
+        provider:
+          keycloak:
+            # Une seule adresse a fournir. Au demarrage, Spring appelle
+            #   <issuer-uri>/.well-known/openid-configuration
+            # et decouvre tout seul l'authorization_endpoint, le token_endpoint
+            # et le jwks_uri. C'est le document qu'on a lu a la main.
+            #
+            # Consequence : si Keycloak est eteint, l'application ne demarre pas.
+            issuer-uri: http://localhost:8180/realms/entreprise-demo
+
+        # --- COMMENT cette application se presente a lui --------------------
+        registration:
+          keycloak:
+            client-id: project-portfolio
+
+            # Le secret n'est JAMAIS ecrit ici. Il est lu dans une variable
+            # d'environnement, pour que ce fichier puisse partir sur GitHub.
+            client-secret: ${KEYCLOAK_CLIENT_SECRET}
+
+            # Standard flow. Le mot "authorization_code" est ce qui fait que
+            # le mot de passe ne transite jamais par cette application.
+            authorization-grant-type: authorization_code
+
+            # openid  -> reclame un id_token (donc de l'authentification)
+            # profile -> le nom et le prenom
+            # email   -> l'adresse de courriel
+            scope: openid, profile, email
+
+            # Spring impose son propre chemin de retour :
+            #   /login/oauth2/code/{nom-du-provider}
+            # soit ici http://localhost:8081/login/oauth2/code/keycloak
+            # Cette adresse doit figurer dans les "Valid redirect URIs" du client.
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+
+logging:
+  level:
+    # Passer cette ligne a DEBUG pour voir le flow complet defiler
+    # dans la console au moment de la connexion.
+    org.springframework.security: INFO

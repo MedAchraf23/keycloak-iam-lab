@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Portefeuille projets</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Portefeuille projets</h1>
+<p class="sous-titre">Application de demonstration protegee par le SSO.</p>
+
+<p>
+    Cette application ne possede aucun formulaire de connexion et ne stocke
+    aucun mot de passe. L'authentification est entierement deleguee a Keycloak.
+</p>
+
+<!--
+  Ce lien pointe vers une adresse que Spring Security cree tout seul.
+  /oauth2/authorization/keycloak  =  "demarre le flow avec le provider nomme keycloak"
+  Spring construit alors exactement l'URL d'autorisation qu'on a ecrite a la main :
+  client_id, response_type=code, scope, redirect_uri et state.
+-->
+<p><a class="bouton" th:href="@{/oauth2/authorization/keycloak}">Se connecter</a></p>
+
+<div class="note">
+    Un clic direct sur une page protegee, comme <code>/accueil</code>, declenche
+    le meme flow : la chaine de filtres intercepte la requete avant le controleur
+    et redirige vers Keycloak.
+</div>
+
+</body>
+</html>

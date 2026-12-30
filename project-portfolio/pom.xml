@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Le "parent" fixe les versions de TOUTES les dependances Spring d'un coup.
+	     C'est pour cela qu'aucune dependance ci-dessous ne porte de numero de version :
+	     Spring Boot garantit qu'elles sont compatibles entre elles. -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.0.6</version>
+		<relativePath/>
+	</parent>
+
+	<groupId>fr.hafdi</groupId>
+	<artifactId>project-portfolio</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>project-portfolio</name>
+	<description>Application protegee par le SSO Keycloak (OpenID Connect)</description>
+
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+
+	<dependencies>
+		<!-- Serveur HTTP + MVC. En Spring Boot 4 ce starter s'appelle "webmvc"
+		     (il s'appelait "web" jusqu'a la version 3). -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<!-- Le socle de securite : chaine de filtres, notion d'utilisateur
+		     authentifie, protection CSRF, en-tetes de securite. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+		<!-- LA dependance qui nous interesse : le CLIENT OAuth2 / OpenID Connect.
+		     C'est elle qui sait construire l'URL d'autorisation, recevoir le code,
+		     l'echanger contre des tokens et verifier leur signature.
+		     Elle remplace l'ancien adaptateur Keycloak, abandonne depuis 2022. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-client</artifactId>
+		</dependency>
+
+		<!-- Moteur de gabarits : il transforme les fichiers de src/main/resources/templates
+		     en pages HTML, cote serveur. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+
+		<!-- Permet d'ecrire sec:authorize et ${#authentication} directement
+		     dans les gabarits Thymeleaf. -->
+		<dependency>
+			<groupId>org.thymeleaf.extras</groupId>
+			<artifactId>thymeleaf-extras-springsecurity6</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mon espace - Portefeuille projets</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Bonjour <span th:text="${nom}">Prenom Nom</span></h1>
+<p class="sous-titre">Tu es authentifie, et cette application n'a jamais vu ton mot de passe.</p>
+
+<h2>Ce que l'application sait de toi</h2>
+<table>
+    <tr><th>Identifiant (sub)</th><td><code th:text="${sub}">...</code></td></tr>
+    <tr><th>Nom d'utilisateur</th><td th:text="${username}">...</td></tr>
+    <tr><th>Courriel</th><td th:text="${email}">...</td></tr>
+    <tr><th>Nom complet</th><td th:text="${nom}">...</td></tr>
+</table>
+
+<div class="note">
+    Ces quatre valeurs ne viennent pas d'une base de donnees : elles sont lues
+    dans l'<strong>id_token</strong> delivre par Keycloak. L'application n'a aucune
+    table d'utilisateurs. C'est le <code>sub</code> qu'il faudrait utiliser comme
+    cle si elle devait stocker des donnees propres a cet utilisateur.
+</div>
+
+<h2>Toutes les declarations de l'id_token</h2>
+<table>
+    <tr th:each="declaration : ${declarations}">
+        <th th:text="${declaration.key}">cle</th>
+        <td><code th:text="${declaration.value}">valeur</code></td>
+    </tr>
+</table>
+
+<h2></h2>
+<!-- La deconnexion passe par un POST : Spring Security exige un jeton CSRF,
+     que Thymeleaf ajoute automatiquement en champ cache. -->
+<form th:action="@{/logout}" method="post" style="display:inline">
+    <button class="bouton secondaire" type="submit">Se deconnecter</button>
+</form>
+
+</body>
+</html>

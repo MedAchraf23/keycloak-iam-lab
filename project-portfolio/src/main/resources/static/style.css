@@ -1,0 +1,21 @@
+:root { --encre:#1a1a1a; --gris:#6b7280; --trait:#e5e7eb; --accent:#0f766e; }
+* { box-sizing:border-box; }
+body {
+  font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  color: var(--encre); background:#fafafa;
+  max-width: 48rem; margin: 0 auto; padding: 3rem 1.5rem; line-height:1.6;
+}
+h1 { font-size:1.6rem; margin-bottom:.25rem; }
+h2 { font-size:1.05rem; margin-top:2.5rem; border-bottom:1px solid var(--trait); padding-bottom:.4rem; }
+.sous-titre { color:var(--gris); margin-top:0; }
+.bouton {
+  display:inline-block; background:var(--accent); color:#fff; text-decoration:none;
+  padding:.65rem 1.4rem; border-radius:.4rem; font-weight:600; border:0; cursor:pointer;
+  font-size:1rem; font-family:inherit;
+}
+.bouton.secondaire { background:transparent; color:var(--gris); border:1px solid var(--trait); }
+table { border-collapse:collapse; width:100%; margin-top:1rem; }
+th, td { text-align:left; padding:.5rem .75rem; border-bottom:1px solid var(--trait); vertical-align:top; }
+th { color:var(--gris); font-weight:600; width:14rem; white-space:nowrap; }
+code { font-family: ui-monospace, "Cascadia Code", monospace; font-size:.875rem; word-break:break-all; }
+.note { background:#f0fdfa; border-left:3px solid var(--accent); padding:.75rem 1rem; margin-top:1.5rem; font-size:.9rem; }

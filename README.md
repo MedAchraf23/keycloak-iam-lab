@@ -42,7 +42,7 @@ est entierement deleguee au fournisseur d'identite.
 ```
 keycloak/        Le fournisseur d'identite (docker compose)
 realm/           L'export du realm : utilisateurs, groupes, roles, clients
-app-rh/          L'application protegee (Spring Boot)
+project-portfolio/  L application protegee (Spring Boot, port 8081)
 app-second/      Une seconde application, pour demontrer le SSO
 docs/            Schemas et notes
 provisioning/    Connecteur de provisioning depuis un export SIRH (phase 2)
@@ -77,10 +77,10 @@ deploiement :
 
 | Etape | Objet | Etat |
 |---|---|---|
-| 1 | Depot et lancement de Keycloak | en cours |
-| 2 | Realm et premier utilisateur | a faire |
-| 3 | Application Spring Boot branchee en OIDC | a faire |
-| 4 | Lecture du JWT, verification via le JWKS | a faire |
+| 1 | Depot et lancement de Keycloak | fait |
+| 2 | Realm, utilisateur et client confidentiel | fait |
+| 3 | Application Spring Boot branchee en OIDC | fait |
+| 4 | Lecture du JWT, verification via le JWKS | en cours |
 | 5 | Acces conditionne par un groupe | a faire |
 | 6 | Les quatre roles applicatifs | a faire |
 | 7 | Client en client_credentials | a faire |
