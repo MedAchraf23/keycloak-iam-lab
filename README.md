@@ -82,8 +82,8 @@ deploiement :
 | 3 | Application Spring Boot branchee en OIDC | fait |
 | 4 | Lecture du JWT, verification via le JWKS | fait |
 | 5 | Acces conditionne par un groupe | fait |
-| 6 | Les quatre roles applicatifs | en cours |
-| 7 | Client en client_credentials | a faire |
+| 6 | Les quatre roles applicatifs | fait |
+| 7 | Client en client_credentials | en cours |
 | 8 | MFA par code a usage unique | a faire |
 | 9 | SSO entre deux applications | a faire |
 | 10 | Documentation finale | a faire |

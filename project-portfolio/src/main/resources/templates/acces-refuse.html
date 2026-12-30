@@ -12,19 +12,29 @@
 <div th:if="${nom != null}">
     <p class="sous-titre">
         Bonjour <strong th:text="${nom}">Prenom Nom</strong>.
-        Votre identite a bien ete verifiee, mais votre compte n'est pas
-        habilite a ouvrir cette application.
+        Votre identite a bien ete verifiee, mais votre compte ne porte pas
+        l'habilitation requise pour cette page.
     </p>
 
     <table>
         <tr><th>Compte</th><td th:text="${username}">...</td></tr>
         <tr><th>Authentification</th><td>reussie</td></tr>
-        <tr><th>Habilitation requise</th><td><code>acces-portefeuille-projets</code></td></tr>
         <tr>
             <th>Vos groupes</th>
             <td>
                 <span th:if="${groupes == null or groupes.isEmpty()}">aucun</span>
-                <span th:each="g : ${groupes}" th:text="${g}">...</span>
+                <span th:each="g,i : ${groupes}">
+                    <code th:text="${g}">...</code><span th:if="${!i.last}">, </span>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th>Vos roles</th>
+            <td>
+                <span th:if="${roles == null or roles.isEmpty()}">aucun</span>
+                <span th:each="r,i : ${roles}">
+                    <code th:text="${r}">...</code><span th:if="${!i.last}">, </span>
+                </span>
             </td>
         </tr>
     </table>
@@ -32,16 +42,23 @@
     <div class="note">
         <strong>Authentifie, mais pas autorise.</strong> Ce sont deux choses
         distinctes. Keycloak a confirme votre identite et a bien delivre un
-        token ; c'est l'application qui refuse, parce que ce token ne porte pas
-        l'appartenance attendue. Pour obtenir l'acces, il faut etre ajoute au
-        groupe par un administrateur -- pas se reconnecter.
+        token valide ; c'est l'application qui refuse, parce que ce token ne
+        porte pas l'habilitation attendue.
+        <br><br>
+        Se reconnecter n'y changera rien : il faut qu'un administrateur ajoute
+        le groupe ou le role manquant, puis que vous obteniez un token neuf.
     </div>
+
+    <h2>Le detail, cote Spring Security</h2>
+    <table>
+        <tr th:each="a : ${autorites}"><td><code th:text="${a}">...</code></td></tr>
+    </table>
 </div>
 
 <p th:if="${nom == null}">Vous n'etes pas connecte.</p>
 
 <p style="margin-top:2rem">
-    <a class="bouton secondaire" th:href="@{/}">Retour a l'accueil</a>
+    <a class="bouton secondaire" th:href="@{/accueil}">Retour a mon espace</a>
 </p>
 
 <form th:action="@{/logout}" method="post" style="display:inline">

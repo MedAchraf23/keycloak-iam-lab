@@ -6,52 +6,64 @@ import java.util.Set;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
+import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * La politique d'acces de l'application.
  *
- * Le flow OpenID Connect lui-meme (URL d'autorisation, echange du code,
- * verification de la signature via le JWKS) est pris en charge par Spring
- * a partir du seul fichier application.yml. Rien de cela n'est ici.
+ * Deux niveaux de controle y sont poses :
  *
- * Ce fichier repond a deux questions :
- *   1. comment traduire le contenu du token en droits compris par Spring ?
- *   2. quelles adresses exigent quels droits ?
+ *   1. LA PORTE D'ENTREE, ici dans la chaine de filtres : il faut appartenir
+ *      au groupe pour acceder a quoi que ce soit.
+ *
+ *   2. LES PORTES INTERIEURES, dans PageController, via @PreAuthorize :
+ *      chaque page exige en plus un ou plusieurs roles.
+ *
+ * @EnableMethodSecurity active ce second niveau. Sans cette annotation,
+ * les @PreAuthorize du controleur seraient purement decoratifs -- et tout
+ * le monde entrerait partout. C'est une erreur frequente et silencieuse.
  */
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    /** Prefixe maison, pour distinguer plus tard les groupes des roles. */
     private static final String PREFIXE_GROUPE = "GROUPE_";
 
-    /** Le groupe qui ouvre la porte de l'application. */
+    /**
+     * Prefixe impose par Spring Security.
+     *
+     * Quand on ecrit hasRole("administrateur"), Spring cherche en realite
+     * une autorite nommee "ROLE_administrateur". Le prefixe est ajoute
+     * automatiquement. Il faut donc le poser nous-memes a la traduction,
+     * sinon rien ne correspondra jamais.
+     */
+    private static final String PREFIXE_ROLE = "ROLE_";
+
     public static final String GROUPE_REQUIS = PREFIXE_GROUPE + "acces-portefeuille-projets";
 
     /**
-     * La traduction : du token vers les "autorites" de Spring Security.
+     * La traduction : du contenu du token vers les autorites de Spring.
      *
-     * Spring ne sait pas ce qu'est un groupe Keycloak. Il ne connait que des
-     * autorites, qui sont de simples chaines de caracteres portees par
-     * l'utilisateur connecte. Ce bean lit la declaration "groups" de l'id_token
-     * et en fabrique une autorite par groupe.
+     * Deux declarations sont lues, toutes deux placees dans l'id_token par un
+     * mapper configure cote Keycloak :
      *
-     * C'est ce qui rend l'application independante de Keycloak : pour la
-     * brancher sur un autre fournisseur d'identite, seule cette traduction
-     * change.
+     *   "groups" : ["acces-portefeuille-projets"]  ->  GROUPE_acces-portefeuille-projets
+     *   "roles"  : ["chef-de-projet", ...]         ->  ROLE_chef-de-projet, ...
      *
-     * Spring detecte ce bean tout seul et l'applique apres chaque connexion.
+     * C'est le seul endroit de l'application qui connaisse le vocabulaire de
+     * Keycloak. Tout le reste du code ne manipule que des autorites Spring.
      */
     @Bean
     GrantedAuthoritiesMapper traducteurDAutorites() {
         return autoritesDOrigine -> {
 
-            // On garde ce que Spring avait deja mis (notamment OIDC_USER).
             Set<GrantedAuthority> resultat = new HashSet<>(autoritesDOrigine);
 
             autoritesDOrigine.stream()
@@ -59,62 +71,54 @@ public class SecurityConfig {
                 .map(OidcUserAuthority.class::cast)
                 .findFirst()
                 .ifPresent(autoriteOidc -> {
-
-                    // getClaim lit une declaration de l'id_token, par son nom.
-                    // "groups" est exactement le "Token Claim Name" saisi
-                    // dans le mapper cote Keycloak. Les deux doivent concorder.
-                    Object groupes = autoriteOidc.getIdToken().getClaim("groups");
-
-                    if (groupes instanceof Collection<?> liste) {
-                        liste.forEach(groupe ->
-                            resultat.add(new SimpleGrantedAuthority(PREFIXE_GROUPE + groupe)));
-                    }
+                    OidcIdToken jeton = autoriteOidc.getIdToken();
+                    ajouterAutorites(resultat, jeton.getClaim("groups"), PREFIXE_GROUPE);
+                    ajouterAutorites(resultat, jeton.getClaim("roles"),  PREFIXE_ROLE);
                 });
 
             return resultat;
         };
     }
 
+    /**
+     * Transforme une declaration du token en autorites prefixees.
+     *
+     * Le test "instanceof Collection" n'est pas une precaution de style :
+     * si l'utilisateur n'a aucun groupe ni aucun role, Keycloak n'ecrit pas
+     * la declaration du tout et getClaim renvoie null.
+     */
+    private void ajouterAutorites(Set<GrantedAuthority> resultat, Object valeurDuClaim, String prefixe) {
+        if (valeurDuClaim instanceof Collection<?> liste) {
+            liste.forEach(element ->
+                resultat.add(new SimpleGrantedAuthority(prefixe + element)));
+        }
+    }
+
     @Bean
     SecurityFilterChain chaineDeSecurite(HttpSecurity http) throws Exception {
 
         http
-            // --- 1. Qui peut acceder a quoi -------------------------------
             .authorizeHttpRequests(regles -> regles
 
-                // Ouvertes a tous, y compris aux visiteurs non connectes.
-                // /acces-refuse DOIT etre publique : sinon, refuser quelqu'un
-                // declencherait un nouveau refus en tentant d'afficher la page
-                // de refus, et ainsi de suite.
+                // Ouvertes a tous. /acces-refuse DOIT etre publique, sinon
+                // refuser quelqu'un declencherait un refus en cascade.
                 .requestMatchers("/", "/style.css", "/acces-refuse", "/.well-known/**").permitAll()
 
-                // Tout le reste exige non seulement d'etre authentifie,
-                // mais d'appartenir au groupe.
-                //
-                // C'EST LA LIGNE QUI SEPARE AUTHENTIFICATION ET AUTORISATION.
-                // Keycloak a dit "voici qui c'est". Cette ligne dit "il entre,
-                // ou il n'entre pas". La decision est prise ici, pas la-bas.
+                // LA PORTE D'ENTREE. Les roles ne sont PAS verifies ici :
+                // ils le sont page par page, dans le controleur.
                 .anyRequest().hasAuthority(GROUPE_REQUIS)
             )
 
-            // --- 2. Comment on authentifie --------------------------------
             .oauth2Login(connexion -> connexion
-                // Sans le second argument "true", une page demandee avant la
-                // connexion reste prioritaire (mecanisme de "saved request").
                 .defaultSuccessUrl("/accueil")
             )
 
-            // --- 3. Que faire quand l'acces est refuse --------------------
-            // Sans cette ligne, l'utilisateur recoit une page 403 brute de
-            // Tomcat, sans explication. On affiche une page qui dit clairement
-            // ce qui se passe : authentifie, mais pas autorise.
+            // Vaut pour les deux niveaux : un refus venant de la chaine de
+            // filtres comme un refus venant d'un @PreAuthorize aboutit ici.
             .exceptionHandling(exceptions -> exceptions
                 .accessDeniedPage("/acces-refuse")
             )
 
-            // --- 4. La deconnexion ----------------------------------------
-            // Ne detruit que la session de CETTE application. La session SSO
-            // de Keycloak reste ouverte.
             .logout(deconnexion -> deconnexion
                 .logoutSuccessUrl("/")
             );

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Administration - Portefeuille projets</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Administration</h1>
+<p class="sous-titre">
+    Page reservee au seul role <code>administrateur</code>.
+</p>
+
+<nav class="nav">
+    <a th:href="@{/accueil}">Mon espace</a>
+    <a th:href="@{/projets}">Projets</a>
+    <a th:href="@{/equipe}">Equipe</a>
+    <a th:href="@{/admin}">Administration</a>
+</nav>
+
+<div class="note">
+    Si tu vois cette page, c'est que ton token porte le role
+    <code>administrateur</code>. Retire-toi ce role dans Keycloak, reconnecte-toi,
+    et cette page se fermera -- sans qu'une ligne de code ait change.
+</div>
+
+</body>
+</html>
