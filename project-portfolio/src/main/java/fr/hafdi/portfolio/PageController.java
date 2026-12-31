@@ -1,7 +1,5 @@
 package fr.hafdi.portfolio;
 
-import java.util.List;
-
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,23 +20,6 @@ import org.springframework.web.bind.annotation.GetMapping;
  */
 @Controller
 public class PageController {
-
-    /** Donnees de demonstration. Aucune base de donnees dans ce projet. */
-    public record Projet(String code, String nom, String responsable, String etat) {}
-    public record Membre(String nom, String fonction, String site) {}
-
-    private static final List<Projet> PROJETS = List.of(
-        new Projet("PRJ-104", "Refonte du portail client",   "Claire MARTIN", "en cours"),
-        new Projet("PRJ-118", "Migration de l annuaire",     "Mohamed Achraf HAFDI", "en cours"),
-        new Projet("PRJ-122", "Socle d authentification",    "Claire MARTIN", "cadrage"),
-        new Projet("PRJ-131", "Decommissionnement du legacy","Thomas LEROY",  "en attente")
-    );
-
-    private static final List<Membre> EQUIPE = List.of(
-        new Membre("Mohamed Achraf HAFDI", "Chef de projet",                 "Mulhouse"),
-        new Membre("Claire MARTIN",        "Responsable pilotage integration","Lyon"),
-        new Membre("Thomas LEROY",         "Developpeur",                    "Mulhouse")
-    );
 
     // =====================================================================
     //  Pages ouvertes
@@ -76,7 +57,7 @@ public class PageController {
     @PreAuthorize("hasAnyRole('chef-de-projet', 'rpi', 'administrateur')")
     @GetMapping("/projets")
     public String pageProjets(Model modele) {
-        modele.addAttribute("projets", PROJETS);
+        modele.addAttribute("projets", DonneesDemo.PROJETS);
         return "projets";
     }
 
@@ -84,7 +65,7 @@ public class PageController {
     @PreAuthorize("hasAnyRole('manager', 'administrateur')")
     @GetMapping("/equipe")
     public String pageEquipe(Model modele) {
-        modele.addAttribute("equipe", EQUIPE);
+        modele.addAttribute("equipe", DonneesDemo.EQUIPE);
         return "equipe";
     }
 

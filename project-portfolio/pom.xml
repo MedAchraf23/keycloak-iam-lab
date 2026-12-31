@@ -47,6 +47,16 @@
 			<artifactId>spring-boot-starter-security-oauth2-client</artifactId>
 		</dependency>
 
+		<!-- L'autre moitie du couple OAuth2 : le SERVEUR DE RESSOURCES.
+		     Le starter "client" ci-dessus sait DEMANDER des tokens ;
+		     celui-ci sait les RECEVOIR et les verifier. Deux roles distincts,
+		     deux dependances distinctes. Une application peut n'etre que
+		     l'un des deux. La notre sera les deux. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+		</dependency>
+
 		<!-- Moteur de gabarits : il transforme les fichiers de src/main/resources/templates
 		     en pages HTML, cote serveur. -->
 		<dependency>

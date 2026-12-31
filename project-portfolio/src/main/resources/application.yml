@@ -50,6 +50,14 @@ spring:
             # Cette adresse doit figurer dans les "Valid redirect URIs" du client.
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
 
+      # --- L'application est AUSSI un serveur de ressources ---------------
+      # Pour /api/**, elle ne declenche aucune connexion : elle verifie le
+      # token recu dans l'en-tete Authorization. Meme issuer que ci-dessus,
+      # donc meme JWKS, decouvert automatiquement.
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/entreprise-demo
+
 logging:
   level:
     # Passer cette ligne a DEBUG pour voir le flow complet defiler
